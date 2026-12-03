@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOOYAAL AUTO BOT</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d18;color:#fff;
+ font-family:Arial,sans-serif;padding:15px;
+}
+.app{max-width:480px;margin:auto}
+.header{
+ display:flex;justify-content:space-between;
+ align-items:center;margin:8px 0 20px;
+}
+.logo{font-size:21px;font-weight:900;color:#39a9ff}
+.status{font-size:11px;color:#00e69a}
+.card{
+ background:#111b2d;border:1px solid #263750;
+ border-radius:18px;padding:17px;margin-bottom:14px;
+}
+.small{color:#91a4bd;font-size:12px}
+h2{font-size:19px;margin:5px 0}
+select,button{
+ width:100%;padding:14px;border-radius:11px;
+ border:1px solid #344761;background:#0b1423;
+ color:white;font-size:14px;margin-top:8px;
+}
+button{background:#1678ed;border:0;font-weight:bold}
+button:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.signal{
+ text-align:center;padding:25px 10px;
+ border-radius:15px;background:#0b1423;
+ border:1px solid #344761;
+}
+.signal strong{font-size:34px;display:block;margin:8px}
+.buy{color:#00e69a}
+.sell{color:#ff526c}
+.wait{color:#ffc857}
+.candles{display:flex;gap:5px;align-items:end;height:85px;margin-top:15px}
+.candle{flex:1;border-radius:3px;min-height:12px}
+.green{background:#00d99a}
+.red{background:#ff526c}
+.row{display:flex;justify-content:space-between;gap:10px;margin:12px 0;font-size:13px}
+.switches{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choice{background:#17263b;border:1px solid #344761}
+.choice.active{background:#126bd0;border-color:#54aaff}
+.history-item{
+ padding:11px 0;border-bottom:1px solid #263750;
+ display:flex;justify-content:space-between;font-size:13px
+}
+.warning{font-size:11px;color:#ffc857;line-height:1.5}
+.footer{text-align:center;color:#71839c;font-size:11px;padding:12px}
+</style>
+</head>
+<body>
+<div class="app">
+
+ <div class="header">
+  <div>
+   <div class="logo">SOOYAAL ⚡</div>
+   <div class="small">POCKET OPTION SCANNER</div>
+  </div>
+  <div class="status">● SYSTEM READY</div>
+ </div>
+
+ <div class="card">
+  <div class="row">
+   <span class="small">ACCOUNT MODE</span>
+   <span class="status">DEMO SIMULATION</span>
+  </div>
+  <select id="account">
+   <option>DEMO ACCOUNT</option>
+   <option>REAL ACCOUNT (NOT CONNECTED)</option>
+  </select>
+  <div class="row">
+   <span class="small">TRADING MODE</span>
+   <span id="modeText">MANUAL</span>
+  </div>
+  <div class="switches">
+   <button class="choice active" id="manual">MANUAL</button>
+   <button class="choice" id="auto">AUTO MODE</button>
+  </div>
+  <p class="warning" id="modeNote">
+   Manual: scanner-ku wuxuu ku siinayaa signal, adiga ayaana go'aansanaya.
+  </p>
+ </div>
+
+ <div class="card">
+  <div class="small">MARKET SETTINGS</div>
+  <div class="grid">
+   <div>
+    <div class="small">PAIR</div>
+    <select id="pair">
+     <option>EUR/USD OTC</option>
+     <option>GBP/USD OTC</option>
+     <option>USD/JPY OTC</option>
+     <option>EUR/JPY OTC</option>
+     <option>AUD/USD OTC</option>
+    </select>
+   </div>
+   <div>
+    <div class="small">TIMEFRAME</div>
+    <select id="time">
+     <option>5 Seconds</option>
+     <option>15 Seconds</option>
+     <option>30 Seconds</option>
+     <option>1 Minute</option>
+    </select>
+   </div>
+  </div>
+ </div>
+
+ <div class="card">
+  <div class="small">LIVE SCANNER</div>
+  <div class="signal">
+   <div class="small">SIGNAL RESULT</div>
+   <strong id="signal" class="wait">WAIT</strong>
+   <div id="detail" class="small">Press SCAN to start demo scan</div>
+  </div>
+  <div class="row">
+   <span>Scanned candles</span>
+   <b id="count">0 / 25</b>
+  </div>
+  <div class="candles" id="candles"></div>
+  <div class="row">
+   <span class="small">Analysis</span>
+   <b id="analysis">Not started</b>
+  </div>
+  <button id="scan">⚡ SCAN 25 CANDLES</button>
+  <button id="reset" style="background:#263750">RESET SCANNER</button>
+ </div>
+
+ <div class="card">
+  <div class="small">TRADE INFORMATION</div>
+  <div class="row"><span>Pair</span><b id="infoPair">EUR/USD OTC</b></div>
+  <div class="row"><span>Timeframe</span><b id="infoTime">5 Seconds</b></div>
+  <div class="row"><span>Signal time</span><b id="signalTime">--:--:--</b></div>
+  <div class="row"><span>Trade status</span><b id="tradeStatus">Not connected</b></div>
+  <p class="warning">
+   Auto Mode waa muuqaal tijaabo ah oo keliya. App-kan kuma xirna Pocket Option,
+   mana furi karo trade dhab ah ama akhrin karo chart-ka broker-ka.
+  </p>
+ </div>
+
+ <div class="card">
+  <div class="row">
+   <b> SIGNAL HISTORY</b>
+   <span class="small" id="historyCount">0 records</span>
+  </div>
+  <div id="history"><div class="small">No signals yet</div></div>
+ </div>
+
+ <div class="footer">SOOYAAL AUTO BOT • DEMO SCANNER UI</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let mode="MANUAL",historyList=[];
+
+$("manual").onclick=()=>{
+ mode="MANUAL";
+ $("manual").classList.add("active");
+ $("auto").classList.remove("active");
+ $("modeText").textContent="MANUAL";
+ $("modeNote").textContent="Manual: scanner-ku signal ayuu ku siinayaa.";
+};
+
+$("auto").onclick=()=>{
+ mode="AUTO";
+ $("auto").classList.add("active");
+ $("manual").classList.remove("active");
+ $("modeText").textContent="AUTO MODE";
+ $("modeNote").textContent=
+ "Auto demo: kaliya tijaabo muuqaal ah; trade dhab ah ma furayo.";
+};
+
+$("pair").onchange=()=> $("infoPair").textContent=$("pair").value;
+$("time").onchange=()=> $("infoTime").textContent=$("time").value;
+
+function makeCandles(){
+ const box=$("candles");
+ box.innerHTML="";
+ let up=0,down=0;
+ for(let i=0;i<25;i++){
+  let green=Math.random()>.5;
+  let c=document.createElement("div");
+  c.className="candle "+(green?"green":"red");
+  c.style.height=(20+Math.random()*60)+"px";
+  box.appendChild(c);
+  green?up++:down++;
+ }
+ $("count").textContent="25 / 25";
+ return {up,down};
+}
+
+function addHistory(signal){
+ const time=new Date().toLocaleTimeString();
+ historyList.unshift({
+  signal,time,pair:$("pair").value
+ });
+ historyList=historyList.slice(0,10);
+ $("historyCount").textContent=historyList.length+" records";
+ $("history").innerHTML=historyList.map(x=>
+  `<div class="history-item">
+   <span>${x.pair}<br><small>${x.time}</small></span>
+   <b class="${x.signal==="BUY"?"buy":"sell"}">${x.signal}</b>
+  </div>`
+ ).join("");
+}
+
+$("scan").onclick=()=>{
+ $("scan").disabled=true;
+ $("scan").textContent="SCANNING...";
+ $("signal").textContent="...";
+ $("signal").className="wait";
+ $("analysis").textContent="Analyzing demo candles";
+
+ setTimeout(()=>{
+  const result=makeCandles();
+  let signal="WAIT";
+  if(result.up>result.down+3)signal="BUY";
+  if(result.down>result.up+3)signal="SELL";
+
+  $("signal").textContent=signal;
+  $("signal").className=signal==="BUY"?"buy":
+    signal==="SELL"?"sell":"wait";
+  $("detail").textContent=
+    "DEMO SAMPLE • "+result.up+" green / "+result.down+" red";
+  $("analysis").textContent="Demo sample analysis only";
+  $("signalTime").textContent=new Date().toLocaleTimeString();
+  $("tradeStatus").textContent=
+    mode==="AUTO"?"Demo only — no trade opened":"Waiting for your decision";
+
+  if(signal!=="WAIT")addHistory(signal);
+
+  $("scan").disabled=false;
+  $("scan").textContent="⚡ SCAN 25 CANDLES";
+ },1200);
+};
+
+$("reset").onclick=()=>{
+ $("candles").innerHTML="";
+ $("signal").textContent="WAIT";
+ $("signal").className="wait";
+ $("detail").textContent="Press SCAN to start demo scan";
+ $("count").textContent="0 / 25";
+ $("analysis").textContent="Not started";
+ $("tradeStatus").textContent="Not connected";
+ $("signalTime").textContent="--:--:--";
+};
+</script>
+</body>
+</html>
